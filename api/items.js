@@ -39,6 +39,7 @@ export async function GET() {
     const items = (await readItems()).map(({ entryUrl, ...item }) => item);
     return json({ items }, 200, { 'cache-control': 'public, s-maxage=10, stale-while-revalidate=60' });
   } catch (e) {
+    console.error('list items error:', e.message);
     return json({ items: [], error: 'Could not load uploads' }, 200);
   }
 }

@@ -12,6 +12,7 @@ const mock = pathToFileURL(path.join(root, 'test/mock-blob.mjs')).href;
 registerHooks({ resolve: (spec, ctx, next) => (spec === '@vercel/blob' || spec === '@vercel/blob/client') ? { url: mock, shortCircuit: true } : next(spec, ctx) });
 
 process.env.ADMIN_PASSWORD = 'test-pass-123';
+process.env.BLOB_READ_WRITE_TOKEN ||= 'vercel_blob_rw_mockstore_mock';
 process.env.ALLOWED_MEDIA_PREFIX = `http://localhost:${PORT}/_mock/`;
 const { put } = await import(mock);
 const store = globalThis.__mockStore;
