@@ -22,3 +22,11 @@ export async function handleUpload({ body, onBeforeGenerateToken }) {
   }
   return { type: 'blob.upload-completed', response: 'ok' };
 }
+export async function issueSignedToken(o) { return { clientSigningToken: 'mock', delegationToken: 'mock', scope: o }; }
+export async function handleUploadPresigned({ body, getSignedToken }) {
+  if (body.type === 'blob.generate-presigned-url') {
+    await getSignedToken(body.payload.pathname, body.payload.clientPayload, body.payload.multipart);
+    return { type: body.type, presignedUrlPayload: { delegationToken: 'mock', signature: 'mock', params: {} } };
+  }
+  return { type: 'blob.upload-completed', response: 'ok' };
+}

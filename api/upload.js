@@ -1,16 +1,18 @@
 // POST /api/upload
-// Gives the admin page a short-lived token to upload one file straight to Vercel Blob.
-// Only a signed-in admin gets a token.
-import { handleUpload } from '@vercel/blob/client';
-import { list } from '@vercel/blob';
+// Gives the signed-in admin a short-lived, presigned link to upload one file straight to Vercel Blob.
+// Works with both kinds of Blob connection: the newer OIDC one (BLOB_STORE_ID, no stored key)
+// and the older BLOB_READ_WRITE_TOKEN.
+import { handleUploadPresigned } from '@vercel/blob/client';
+import { issueSignedToken, list } from '@vercel/blob';
 import { isAdmin, json } from '../lib/auth.js';
+
+const TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'video/mp4', 'video/webm', 'video/quicktime'];
+const MAX = 500 * 1024 * 1024;
 
 // GET /api/upload (admin only): checks that the storage is connected, for troubleshooting.
 export async function GET(request) {
   if (!isAdmin(request)) return json({ error: 'Not signed in' }, 401);
-  const token = process.env.BLOB_READ_WRITE_TOKEN || '';
   const blobVars = Object.keys(process.env).filter((k) => k.includes('BLOB'));
-  if (!token) return json({ ok: false, problem: 'missing-token', blobVars });
   try {
     await list({ limit: 1 });
     return json({ ok: true, blobVars });
@@ -19,8 +21,6 @@ export async function GET(request) {
   }
 }
 
-const TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'video/mp4', 'video/webm', 'video/quicktime'];
-
 export async function POST(request) {
   let body;
   try {
@@ -28,26 +28,29 @@ export async function POST(request) {
   } catch {
     return json({ error: 'Bad request' }, 400);
   }
-  if (body?.type === 'blob.generate-client-token' && !isAdmin(request)) {
+  // Every request except Vercel's own signed "upload finished" callback needs the admin cookie.
+  if (body?.type !== 'blob.upload-completed' && !isAdmin(request)) {
     return json({ error: 'Not signed in' }, 401);
   }
   try {
-    const result = await handleUpload({
+    const result = await handleUploadPresigned({
       body,
       request,
-      onBeforeGenerateToken: async (pathname) => {
+      getSignedToken: async (pathname) => {
         if (!pathname.startsWith('media/')) throw new Error('Uploads must go in media/');
-        return {
+        const token = await issueSignedToken({
+          pathname,
+          operations: ['put'],
           allowedContentTypes: TYPES,
-          maximumSizeInBytes: 500 * 1024 * 1024,
-          addRandomSuffix: true,
-        };
+          maximumSizeInBytes: MAX,
+          validUntil: Date.now() + 60 * 60 * 1000,
+        });
+        return { token, urlOptions: { addRandomSuffix: true, allowedContentTypes: TYPES, maximumSizeInBytes: MAX } };
       },
-      onUploadCompleted: async () => {},
     });
     return json(result);
   } catch (e) {
-    console.error('upload token error:', e.message);
+    console.error('upload link error:', e.message);
     return json({ error: e.message }, 400);
   }
 }

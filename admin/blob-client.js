@@ -2673,7 +2673,7 @@ function isAbsoluteUrl(url) {
   }
 }
 export {
-  upload
+  uploadPresigned as upload
 };
 /*! Bundled license information:
 

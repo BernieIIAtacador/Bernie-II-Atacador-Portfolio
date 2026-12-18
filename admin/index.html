@@ -116,9 +116,7 @@ async function checkStorage() {
   if (!s || s.ok) return;
   const m = $('up-msg');
   m.className = 'msg err';
-  m.textContent = s.problem === 'missing-token'
-    ? `Storage not connected: this deployment has no BLOB_READ_WRITE_TOKEN (found: ${s.blobVars.join(', ') || 'none'}). Connect the Blob store to this project, then redeploy.`
-    : `Storage problem: ${s.message}`;
+  m.textContent = `Storage problem: ${s.message} (settings found: ${(s.blobVars || []).join(', ') || 'none'})`;
 }
 
 // ---------- sign in / out ----------
@@ -187,7 +185,7 @@ $('up-form').addEventListener('submit', async (e) => {
     msg.textContent = 'Uploading…';
     // Ask for an upload key ourselves first, so a refusal shows the server's real reason.
     const pre = await fetch('/api/upload', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ type: 'blob.generate-client-token', payload: { pathname: `media/${section}/${base}.${prep.ext}`, clientPayload: null, multipart: false } }) });
+      body: JSON.stringify({ type: 'blob.generate-presigned-url', payload: { pathname: `media/${section}/${base}.${prep.ext}`, clientPayload: null, multipart: false } }) });
     if (!pre.ok) throw new Error((await pre.json().catch(() => ({}))).error || `Server error ${pre.status}`);
     const blob = await upload(`media/${section}/${base}.${prep.ext}`, prep.blob, {
       access: 'public',
