@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Portfolio admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f1ee,#101114);--card:light-dark(#fff,#1a1c21);--ink:light-dark(#121318,#f1f1f3);--soft:light-dark(#5b5e68,#a9acb6);--line:light-dark(#e4e1dc,#2a2d34);--accent:#f0532d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,"Segoe UI",Arial,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 16px 64px}
+h1{font-size:30px;line-height:1.1;margin:0 0 4px;font-weight:800}
+h2{font-size:20px;margin:0 0 14px}
+p{margin:0}
+.soft{color:var(--soft)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px;margin-top:22px}
+label{display:block;font-weight:600;margin:14px 0 6px}
+input,select{width:100%;font:inherit;font-size:16px;padding:11px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+input[type=file]{padding:9px}
+button{font:inherit;font-weight:600;min-height:46px;padding:0 20px;border-radius:999px;border:0;background:var(--accent);color:#fff;cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:18px}
+.msg{margin-top:12px;font-weight:600}
+.msg.err{color:#d93a1a}
+.msg.ok{color:#1d8f4e}
+.bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:14px}
+.bar div{height:100%;width:0;background:var(--accent);transition:width .2s}
+#preview{margin-top:14px;max-height:260px;border-radius:8px;display:none}
+.sec{margin-top:20px}
+.sec h3{font-size:16px;margin:0 0 10px}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.it{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--bg)}
+.it img,.it video{width:100%;aspect-ratio:1;object-fit:cover;display:block;background:#000}
+.it div{padding:8px;font-size:13px}
+.it button{min-height:36px;padding:0 12px;font-size:13px;margin-top:6px;background:transparent;color:#d93a1a;border:1px solid currentColor}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <div><h1>Portfolio admin</h1><p class="soft">Only you can see this page. Visitors never get here.</p></div>
+    <a href="/" class="soft">View site →</a>
+  </div>
+
+  <section class="card" id="login">
+    <h2>Sign in</h2>
+    <form id="login-form">
+      <label for="pw">Password</label>
+      <input id="pw" type="password" autocomplete="current-password" required>
+      <div class="row"><button id="login-btn">Sign in</button></div>
+      <p class="msg err" id="login-msg"></p>
+    </form>
+  </section>
+
+  <div id="panel" hidden>
+    <section class="card">
+      <div class="top"><h2 style="margin:0">Add work</h2><button class="ghost" id="logout">Sign out</button></div>
+      <form id="up-form">
+        <label for="section">Section</label>
+        <select id="section">
+          <option value="ai">AI content</option>
+          <option value="video">Videos</option>
+          <option value="ads">Ads and posters</option>
+          <option value="pubmats">Campus pubmats</option>
+          <option value="salinaw">Salinaw 2026</option>
+          <option value="lupad">Lupad 2026</option>
+          <option value="bnw">Buwan ng Wika × Acquaintance</option>
+          <option value="more">More work (new section at the end)</option>
+        </select>
+        <label for="caption">Caption</label>
+        <input id="caption" maxlength="200" placeholder="e.g. Product ad: iced coffee, made with ChatGPT">
+        <label for="file">Image or video</label>
+        <input id="file" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime" required>
+        <p class="soft" style="font-size:14px;margin-top:6px">Images are resized for the web automatically. Keep videos under about 100 MB (compress long ones first).</p>
+        <img id="preview" alt="">
+        <div class="bar" id="bar" hidden><div></div></div>
+        <div class="row"><button id="up-btn">Upload</button></div>
+        <p class="msg" id="up-msg"></p>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>Your uploads</h2>
+      <p class="soft" id="empty">Nothing uploaded yet. Pieces you add show up on the site within a few seconds.</p>
+      <div id="list"></div>
+    </section>
+  </div>
+</main>
+
+<script type="module">
+import { upload } from '/admin/blob-client.js';
+{
+const $ = (id) => document.getElementById(id);
+const names = { ai: 'AI content', video: 'Videos', ads: 'Ads and posters', pubmats: 'Campus pubmats', salinaw: 'Salinaw 2026', lupad: 'Lupad 2026', bnw: 'Buwan ng Wika × Acquaintance', more: 'More work' };
+
+const api = async (url, opts = {}) => {
+  const res = await fetch(url, { credentials: 'same-origin', ...opts, headers: { 'content-type': 'application/json', ...(opts.headers || {}) } });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || `Error ${res.status}`);
+  return data;
+};
+
+const showPanel = (on) => { $('login').hidden = on; $('panel').hidden = !on; if (on) loadList(); };
+
+// ---------- sign in / out ----------
+$('login-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  $('login-btn').disabled = true; $('login-msg').textContent = '';
+  try {
+    await api('/api/login', { method: 'POST', body: JSON.stringify({ password: $('pw').value }) });
+    $('pw').value = '';
+    showPanel(true);
+  } catch (err) {
+    $('login-msg').textContent = err.message;
+  }
+  $('login-btn').disabled = false;
+});
+$('logout').addEventListener('click', async () => { await api('/api/login', { method: 'DELETE' }).catch(() => {}); showPanel(false); });
+
+// ---------- file preparation ----------
+const imageSize = (blob) => createImageBitmap(blob).then((b) => { const s = { w: b.width, h: b.height }; b.close(); return s; });
+const videoSize = (file) => new Promise((res) => {
+  const v = document.createElement('video');
+  v.preload = 'metadata';
+  v.onloadedmetadata = () => { res({ w: v.videoWidth || 16, h: v.videoHeight || 9 }); URL.revokeObjectURL(v.src); };
+  v.onerror = () => res({ w: 16, h: 9 });
+  v.src = URL.createObjectURL(file);
+});
+
+// Shrink big images to 2000px WebP so the site stays fast. GIFs are left alone (keeps animation).
+async function prepareImage(file) {
+  if (file.type === 'image/gif') return { blob: file, ext: 'gif', ...(await imageSize(file)) };
+  const bmp = await createImageBitmap(file);
+  const scale = Math.min(1, 2000 / Math.max(bmp.width, bmp.height));
+  const w = Math.round(bmp.width * scale), h = Math.round(bmp.height * scale);
+  const canvas = document.createElement('canvas');
+  canvas.width = w; canvas.height = h;
+  canvas.getContext('2d').drawImage(bmp, 0, 0, w, h);
+  bmp.close();
+  const webp = await new Promise((r) => canvas.toBlob(r, 'image/webp', 0.86));
+  if (webp && webp.type === 'image/webp' && (webp.size < file.size || scale < 1)) return { blob: webp, ext: 'webp', w, h };
+  return { blob: file, ext: file.name.split('.').pop().toLowerCase(), w, h };
+}
+
+$('file').addEventListener('change', () => {
+  const f = $('file').files[0], p = $('preview');
+  if (f && f.type.startsWith('image/')) { p.src = URL.createObjectURL(f); p.style.display = 'block'; }
+  else { p.removeAttribute('src'); p.style.display = 'none'; }
+  $('up-msg').textContent = '';
+  if (f && f.type.startsWith('video/') && f.size > 150 * 1024 * 1024) {
+    $('up-msg').className = 'msg err';
+    $('up-msg').textContent = `This video is ${Math.round(f.size / 1048576)} MB. It will upload, but it may load slowly for visitors. Compressing it first is better.`;
+  }
+});
+
+// ---------- upload ----------
+$('up-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const file = $('file').files[0];
+  if (!file) return;
+  const section = $('section').value, msg = $('up-msg'), bar = $('bar'), fill = bar.firstElementChild;
+  $('up-btn').disabled = true; msg.className = 'msg'; msg.textContent = 'Preparing…';
+  bar.hidden = false; fill.style.width = '0%';
+  try {
+    const isVideo = file.type.startsWith('video/');
+    const prep = isVideo ? { blob: file, ext: file.name.split('.').pop().toLowerCase(), ...(await videoSize(file)) } : await prepareImage(file);
+    const base = file.name.replace(/\.[^.]+$/, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'upload';
+    msg.textContent = 'Uploading…';
+    const blob = await upload(`media/${section}/${base}.${prep.ext}`, prep.blob, {
+      access: 'public',
+      handleUploadUrl: '/api/upload',
+      multipart: prep.blob.size > 20 * 1024 * 1024,
+      onUploadProgress: (ev) => { fill.style.width = `${ev.percentage ?? Math.round((ev.loaded / ev.total) * 100)}%`; },
+    });
+    await api('/api/items', { method: 'POST', body: JSON.stringify({ section, type: isVideo ? 'video' : 'image', url: blob.url, caption: $('caption').value.trim(), w: prep.w, h: prep.h }) });
+    fill.style.width = '100%';
+    msg.className = 'msg ok'; msg.textContent = `Added to ${names[section]}. It will appear on the site within a few seconds.`;
+    $('up-form').reset(); $('preview').style.display = 'none';
+    loadList();
+  } catch (err) {
+    msg.className = 'msg err';
+    msg.textContent = /Not signed in/.test(err.message) ? 'Your sign-in expired. Reload the page and sign in again.' : `Upload failed: ${err.message}`;
+  }
+  $('up-btn').disabled = false;
+  setTimeout(() => { bar.hidden = true; }, 1500);
+});
+
+// ---------- list + delete ----------
+function card(item) {
+  const el = document.createElement('div');
+  el.className = 'it';
+  const media = document.createElement(item.type === 'video' ? 'video' : 'img');
+  media.src = item.url;
+  if (item.type === 'video') { media.muted = true; media.preload = 'metadata'; } else { media.alt = item.caption; media.loading = 'lazy'; }
+  const info = document.createElement('div');
+  const cap = document.createElement('span');
+  cap.textContent = item.caption || '(no caption)';
+  const btn = document.createElement('button');
+  btn.textContent = 'Delete';
+  btn.addEventListener('click', async () => {
+    if (!confirm('Delete this piece from your portfolio? This cannot be undone.')) return;
+    btn.disabled = true;
+    try { await api(`/api/items?id=${encodeURIComponent(item.id)}`, { method: 'DELETE' }); el.remove(); loadList(); }
+    catch (err) { alert(`Could not delete: ${err.message}`); btn.disabled = false; }
+  });
+  info.append(cap, document.createElement('br'), btn);
+  el.append(media, info);
+  return el;
+}
+
+async function loadList() {
+  const list = $('list');
+  try {
+    const { items } = await api(`/api/items?t=${Date.now()}`);
+    list.replaceChildren();
+    $('empty').hidden = items.length > 0;
+    for (const key of Object.keys(names)) {
+      const mine = items.filter((i) => i.section === key);
+      if (!mine.length) continue;
+      const sec = document.createElement('div');
+      sec.className = 'sec';
+      const h = document.createElement('h3');
+      h.textContent = `${names[key]} (${mine.length})`;
+      const grid = document.createElement('div');
+      grid.className = 'items';
+      mine.forEach((i) => grid.append(card(i)));
+      sec.append(h, grid);
+      list.append(sec);
+    }
+  } catch (err) {
+    $('empty').hidden = false;
+    $('empty').textContent = `Could not load uploads: ${err.message}`;
+  }
+}
+
+api('/api/login').then((d) => showPanel(!!d.admin)).catch(() => showPanel(false));
+}
+</script>
+</body>
+</html>
