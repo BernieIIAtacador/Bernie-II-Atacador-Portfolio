@@ -78,7 +78,8 @@ nav .links a:hover{color:var(--ink)}
 @media(max-width:760px){.head{grid-template-columns:1fr}}
 .project + .project{margin-top:clamp(56px,7vw,96px)}
 .row{display:flex;gap:14px;margin:0 auto 14px}
-.igcaps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;max-width:854px;margin:0 auto}
+.igcaps{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:14px;max-width:1288px;margin:0 auto}
+@media(max-width:560px){.igcaps{grid-template-columns:1fr}}
 .igcaps div{background:var(--panel);border-radius:8px;padding:16px 18px;font-size:15px}
 .igcaps b{display:block;margin-bottom:6px}
 .igcaps small{display:block;color:var(--accent);margin-top:8px;font-size:13px}
@@ -272,11 +273,12 @@ const bunga = { id:"bunga", meta:"AI campaign · Concept brand · Made with Gemi
         [["bunga-ad-beach","Ad variation: Smooth Sips, Tropical Vibes"],["bunga-ad-offer","Ad variation: Buy 1 Take 1 offer"],["bunga-ad-limited","Ad variation: Limited Time Only"]],
         [["bunga-email","Email newsletter header"]],
         [["bunga-web","Website hero banner"]],
-        [["bunga-ig-beans","Instagram post: Roasted every week"],["bunga-ig-cafe","Instagram post: Your new slow-morning spot"]]],
+        [["bunga-ig-latte","Instagram post: Made slow, served warm"],["bunga-ig-beans","Instagram post: Roasted every week"],["bunga-ig-cafe","Instagram post: Your new slow-morning spot"]]],
   captions:[
+    ["Made slow, served warm","Maayong buntag, Tagum! Some mornings deserve a warm ceramic cup and zero rushing. Drop by the counter and order yours for pickup.","#BungaRoastery #TagumCoffee #MindanaoBeans #SlowMornings #SpecialtyCoffeePH"],
     ["Roasted every week","Fresh Mindanao harvests hit our roaster in small weekly batches so every pour stays bright and comforting. Save this post for your next restock and DM us to reserve a bag.","#RoastedLocal #MindanaoCoffee #TagumCity #FreshRoast #CoffeeLoversPH"],
     ["Your new slow-morning spot","Sunlight on rattan, quiet tables, and a cup waiting just for you. Diha ta mag-kape. Tag your favorite morning buddy and plan your visit this week.","#CafeHoppingPH #TagumCafe #SlowLiving #CoffeeCulturePH #BungaRoastery"]] };
-const ratio = {"bunga-brand":0.8,"bunga-ad-fix":1,"bunga-story":0.562,"bunga-ad-beach":1,"bunga-ad-offer":1,"bunga-ad-limited":1,"bunga-email":2.334,"bunga-web":1.778,"bunga-ig-beans":0.75,"bunga-ig-cafe":0.75,"bnw-cover":2.703,"bnw-frame":1,"bnw-tarp":2.866,"lupad-cover":2.703,"lupad-inv-out":1.414,"lupad-inv-in":1.418,"lupad-map":1.529,"sal-tarp":2.866,"sal-cover":2.699,"sal-inv-out":1.414,"sal-inv-in":1.414,"sal-program":1,"sal-funrun":1,"grad-header":1,"grad-feature":1,"halloween-id":0.563,"vero-1":0.781,"vero-2":0.781,"vero-3":0.781,"vero-4":0.781,"techforchange":0.72,"christmas":0.714,"ai-coat":0.8,"ai-bag":0.8,"ai-sneakers":0.8};
+const ratio = {"bunga-ig-latte":0.75,"bunga-brand":0.8,"bunga-ad-fix":1,"bunga-story":0.562,"bunga-ad-beach":1,"bunga-ad-offer":1,"bunga-ad-limited":1,"bunga-email":2.334,"bunga-web":1.778,"bunga-ig-beans":0.75,"bunga-ig-cafe":0.75,"bnw-cover":2.703,"bnw-frame":1,"bnw-tarp":2.866,"lupad-cover":2.703,"lupad-inv-out":1.414,"lupad-inv-in":1.418,"lupad-map":1.529,"sal-tarp":2.866,"sal-cover":2.699,"sal-inv-out":1.414,"sal-inv-in":1.414,"sal-program":1,"sal-funrun":1,"grad-header":1,"grad-feature":1,"halloween-id":0.563,"vero-1":0.781,"vero-2":0.781,"vero-3":0.781,"vero-4":0.781,"techforchange":0.72,"christmas":0.714,"ai-coat":0.8,"ai-bag":0.8,"ai-sneakers":0.8};
 const videos = [
   ["drrm","DRRM evacuation plan video","2:54 · Edited by me: floor plans, animation and footage"],
   ["digital-divide","Digital divide documentary","3:05 · Edited by me: interviews, captions and data titles"],
@@ -294,7 +296,7 @@ const row = shots => {
   }).join('') + '</div>';
 };
 const local = rows => rows.map(r => r.map(([f,cap]) => ({ src:`img/${f}.webp`, cap, r:ratio[f] })));
-const block = p => `<article class="project" id="${p.id||''}"><div class="head"><div><p class="meta">${esc(p.meta)}</p><h2>${esc(p.title)}</h2></div><p>${esc(p.text)}</p></div>${local(p.rows).map(row).join('')}${p.captions ? `<div class="igcaps">${p.captions.map(([t,c,h]) => `<div><b>Caption: ${esc(t)}</b><p>${esc(c)}</p><small>${esc(h)}</small></div>`).join('')}</div>` : ''}<div class="extra" data-sec="${p.sec||p.id}"></div></article>`;
+const block = p => `<article class="project" id="${p.id||''}"><div class="head"><div><p class="meta">${esc(p.meta)}</p><h2>${esc(p.title)}</h2></div><p>${esc(p.text)}</p></div>${local(p.rows).map(row).join('')}${p.captions ? `<div class="igcaps" style="--n:${p.captions.length}">${p.captions.map(([t,c,h]) => `<div><b>Caption: ${esc(t)}</b><p>${esc(c)}</p><small>${esc(h)}</small></div>`).join('')}</div>` : ''}<div class="extra" data-sec="${p.sec||p.id}"></div></article>`;
 ai.sec = 'ai';
 
 document.getElementById('projects').innerHTML = projects.map(block).join('');
