@@ -267,6 +267,9 @@ const projects = [
 const ai = { meta:"AI-generated content", title:"AI product visuals",
   text:"Fashion and lifestyle ad images generated with ChatGPT, then finished with headlines and call-to-action buttons. Fast, on-brand visuals without a photo shoot.",
   rows:[[["ai-coat","Fashion ad: camel coat"],["ai-bag","Fashion ad: shoulder bag"],["ai-sneakers","Fashion ad: sneakers"]]] };
+const olea = { id:"olea", meta:"Meta static ads · Concept brand · Made with ChatGPT", title:"OLEA Pilates: studio merch ads",
+  text:"Static Meta ads for custom studio merchandise, shown on a fictional Pilates studio, OLEA Pilates. Two direct-response angles built to test against each other: an emotional hook (members taking their studio home) and an offer-led ad (a free design mockup) in 4:5 feed and 9:16 Story formats. Warm Mediterranean styling with a quiet-luxury feel.",
+  rows:[[["olea-hook","Ad 1, emotional hook: Let them take it home (4:5)"],["olea-offer","Ad 2, offer: Studio merch, without the hassle (4:5)"],["olea-story","Ad 2 as an Instagram Story ad (9:16)"]]] };
 const bunga = { id:"bunga", meta:"AI campaign · Concept brand · Made with Gemini & ChatGPT", title:"Bunga Roastery: coffee campaign",
   text:"A full campaign for Bunga Roastery, a fictional specialty coffee roastery in Tagum City that I created to showcase local Mindanao beans. Brand guidelines, three ad variations, a Story ad, an email header, a website banner and Instagram posts, all created with Gemini and ChatGPT and art-directed to one consistent look: warm morning light, earthy colors and friendly copy.",
   rows:[[["bunga-brand","Brand guidelines sheet"],["bunga-ad-fix","Hero ad: Your Iced Coffee Fix"],["bunga-story","Instagram Story ad (9:16)"]],
@@ -281,7 +284,7 @@ const bunga = { id:"bunga", meta:"AI campaign · Concept brand · Made with Gemi
 const interiors = { id:"interiors", meta:"AI interior redesign · Made with ChatGPT", title:"Luxury Airbnb room refresh",
   text:"Dated rooms redesigned as luxury short-term rental spaces with ChatGPT image generation, keeping the original windows and layout. Before photos are free stock images from Pexels (Justin Schlesinger, Max Riedel).",
   rows:[[["int-living","Living room: before and after"]],[["int-cozy","Reading room: before and after"]]] };
-const ratio = {"int-living":2.377,"int-cozy":2.338,"bunga-ig-latte":0.75,"bunga-brand":0.8,"bunga-ad-fix":1,"bunga-story":0.562,"bunga-ad-beach":1,"bunga-ad-offer":1,"bunga-ad-limited":1,"bunga-email":2.334,"bunga-web":1.778,"bunga-ig-beans":0.75,"bunga-ig-cafe":0.75,"bnw-cover":2.703,"bnw-frame":1,"bnw-tarp":2.866,"lupad-cover":2.703,"lupad-inv-out":1.414,"lupad-inv-in":1.418,"lupad-map":1.529,"sal-tarp":2.866,"sal-cover":2.699,"sal-inv-out":1.414,"sal-inv-in":1.414,"sal-program":1,"sal-funrun":1,"grad-header":1,"grad-feature":1,"halloween-id":0.563,"vero-1":0.781,"vero-2":0.781,"vero-3":0.781,"vero-4":0.781,"techforchange":0.72,"christmas":0.714,"ai-coat":0.8,"ai-bag":0.8,"ai-sneakers":0.8};
+const ratio = {"olea-hook":0.8,"olea-offer":0.8,"olea-story":0.563,"int-living":2.377,"int-cozy":2.338,"bunga-ig-latte":0.75,"bunga-brand":0.8,"bunga-ad-fix":1,"bunga-story":0.562,"bunga-ad-beach":1,"bunga-ad-offer":1,"bunga-ad-limited":1,"bunga-email":2.334,"bunga-web":1.778,"bunga-ig-beans":0.75,"bunga-ig-cafe":0.75,"bnw-cover":2.703,"bnw-frame":1,"bnw-tarp":2.866,"lupad-cover":2.703,"lupad-inv-out":1.414,"lupad-inv-in":1.418,"lupad-map":1.529,"sal-tarp":2.866,"sal-cover":2.699,"sal-inv-out":1.414,"sal-inv-in":1.414,"sal-program":1,"sal-funrun":1,"grad-header":1,"grad-feature":1,"halloween-id":0.563,"vero-1":0.781,"vero-2":0.781,"vero-3":0.781,"vero-4":0.781,"techforchange":0.72,"christmas":0.714,"ai-coat":0.8,"ai-bag":0.8,"ai-sneakers":0.8};
 const videos = [
   ["drrm","DRRM evacuation plan video","2:54 · Edited by me: floor plans, animation and footage"],
   ["digital-divide","Digital divide documentary","3:05 · Edited by me: interviews, captions and data titles"],
@@ -303,7 +306,7 @@ const block = p => `<article class="project" id="${p.id||''}"><div class="head">
 ai.sec = 'ai';
 
 document.getElementById('projects').innerHTML = projects.map(block).join('');
-document.getElementById('ai-wrap').innerHTML = block(bunga) + block(interiors) + block(ai);
+document.getElementById('ai-wrap').innerHTML = block(olea) + block(bunga) + block(interiors) + block(ai);
 document.getElementById('vids').innerHTML = videos.map(([f,t,s]) =>
   `<figure><video controls preload="none" poster="img/${f}-poster.jpg" src="vid/${f}.mp4"></video><figcaption><b>${esc(t)}</b><span>${esc(s)}</span></figcaption></figure>`).join('');
 
