@@ -167,10 +167,10 @@ dialog::backdrop{background:rgba(8,9,11,.92)}
     </div>
   </div>
   <div class="collage" aria-hidden="true">
-    <img class="c1" src="img/sal-program.webp" alt="">
-    <img class="c2" src="img/vero-1.webp" alt="">
-    <img class="c3" src="img/ai-bag.webp" alt="">
-    <img class="c4" src="img/sal-funrun.webp" alt="">
+    <img class="c1" src="img/t/sal-program.webp" alt="" decoding="async">
+    <img class="c2" src="img/t/vero-1.webp" alt="" decoding="async">
+    <img class="c3" src="img/t/ai-bag.webp" alt="" decoding="async">
+    <img class="c4" src="img/t/sal-funrun.webp" alt="" decoding="async">
   </div>
 </div></header>
 
@@ -292,10 +292,10 @@ const row = shots => {
   const sum = shots.reduce((s, x) => s + x.r, 0);
   return `<div class="row" style="max-width:${Math.round(sum*560 + (shots.length-1)*14)}px">` + shots.map(x => {
     const i = all.push(x.cap) - 1;
-    return `<button class="shot" style="--r:${x.r}" data-i="${i}" aria-label="Open ${esc(x.cap)}"><img src="${esc(x.src)}" alt="${esc(x.cap)}" loading="lazy" style="aspect-ratio:${x.r}"></button>`;
+    return `<button class="shot" style="--r:${x.r}" data-i="${i}" data-full="${esc(x.src)}" aria-label="Open ${esc(x.cap)}"><img src="${esc(x.thumb || x.src)}" alt="${esc(x.cap)}" loading="lazy" decoding="async" style="aspect-ratio:${x.r}"></button>`;
   }).join('') + '</div>';
 };
-const local = rows => rows.map(r => r.map(([f,cap]) => ({ src:`img/${f}.webp`, cap, r:ratio[f] })));
+const local = rows => rows.map(r => r.map(([f,cap]) => ({ src:`img/${f}.webp`, thumb:`img/t/${f}.webp`, cap, r:ratio[f] })));
 const block = p => `<article class="project" id="${p.id||''}"><div class="head"><div><p class="meta">${esc(p.meta)}</p><h2>${esc(p.title)}</h2></div><p>${esc(p.text)}</p></div>${local(p.rows).map(row).join('')}${p.captions ? `<div class="igcaps" style="--n:${p.captions.length}">${p.captions.map(([t,c,h]) => `<div><b>Caption: ${esc(t)}</b><p>${esc(c)}</p><small>${esc(h)}</small></div>`).join('')}</div>` : ''}<div class="extra" data-sec="${p.sec||p.id}"></div></article>`;
 ai.sec = 'ai';
 
@@ -306,7 +306,11 @@ document.getElementById('vids').innerHTML = videos.map(([f,t,s]) =>
 
 const dlg = document.getElementById('lb'), img = document.getElementById('lb-img'), cap = document.getElementById('lb-cap');
 let cur = 0;
-const show = i => { cur = (i + all.length) % all.length; const c = all[cur]; img.src = document.querySelector(`.shot[data-i="${cur}"] img`).src; img.alt = c; cap.textContent = c; };
+const show = i => {
+  cur = (i + all.length) % all.length; const c = all[cur], b = document.querySelector(`.shot[data-i="${cur}"]`), want = cur;
+  img.src = b.querySelector('img').src; img.alt = c; cap.textContent = c;
+  const full = new Image(); full.onload = () => { if (cur === want) img.src = full.src; }; full.src = new URL(b.dataset.full, location.href).href;
+};
 document.addEventListener('click', e => {
   const b = e.target.closest('.shot'); if (!b) return;
   show(+b.dataset.i); dlg.showModal();
