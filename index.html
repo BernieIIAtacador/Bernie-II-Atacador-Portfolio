@@ -74,6 +74,8 @@ nav .links a:hover{color:var(--ink)}
 /* projects */
 .head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 48px;align-items:end;margin-bottom:28px}
 .head p{color:var(--soft);font-size:17px}
+.repo{display:inline-block;margin-top:14px;font-weight:600;color:var(--accent);text-decoration:none;border-bottom:2px solid currentColor}
+.repo:hover{opacity:.8}
 .meta{font-weight:600;color:var(--accent);margin-bottom:10px;font-size:15px}
 @media(max-width:760px){.head{grid-template-columns:1fr}}
 .project + .project{margin-top:clamp(56px,7vw,96px)}
@@ -143,6 +145,7 @@ dialog::backdrop{background:rgba(8,9,11,.92)}
     <a href="#work">Work</a>
     <a href="#ai">AI content</a>
     <a href="#video">Video</a>
+    <a class="opt" href="#code">Code</a>
     <a class="opt" href="#about">About</a>
     <a href="#contact">Contact</a>
   </div>
@@ -194,6 +197,8 @@ dialog::backdrop{background:rgba(8,9,11,.92)}
   </div>
   <div class="vids" id="vids"></div>
 </div></section>
+
+<section class="band" id="code"><div class="wrap" id="code-wrap"></div></section>
 
 <section class="band" id="more" hidden><div class="wrap">
   <article class="project">
@@ -267,6 +272,10 @@ const projects = [
 const ai = { meta:"AI-generated content", title:"AI product visuals",
   text:"Fashion and lifestyle ad images generated with ChatGPT, then finished with headlines and call-to-action buttons. Fast, on-brand visuals without a photo shoot.",
   rows:[[["ai-coat","Fashion ad: camel coat"],["ai-bag","Fashion ad: shoulder bag"],["ai-sneakers","Fashion ad: sneakers"]]] };
+const pill = { id:"taskbar-pill", meta:"Windows mod · C++ · Open source on GitHub", title:"Tablet Style Taskbar Pill",
+  text:"A Windhawk mod for Windows 11: a slim, tablet-style bar that appears along the bottom of every screen while the taskbar is hidden. It shows open apps, iOS-style status icons (Bluetooth, Wi-Fi, volume, battery, date and time) and a home pill, with spring-based animations, five themes plus custom colors, and multi-monitor support. Built in C++ with Win32 and GDI+, with every icon drawn in code.",
+  link:"https://github.com/BernieIIAtacador/tablet-style-taskbar-pill", linkText:"View the code on GitHub",
+  rows:[[["pill-themes","Themes: Dark, Black (OLED), Graphite, Midnight blue, Light"]],[["pill-status","Live status icons: charging, fully charged, low battery, muted, battery saver"],["pill-clock","Clock options: 12-hour, 24-hour, with or without the date"]]] };
 const haraya = { id:"haraya", meta:"Fashion Meta ads · Concept brand · Made with ChatGPT", title:"HARAYA: menswear ads",
   text:"Static Meta ads for HARAYA, a fictional menswear brand. Two direct-response angles built to test against each other: versatility (one overshirt styled for work, weekend and a night out) and a bundle offer (pick any 3 essentials, save 20%), each in 4:5 feed and 9:16 Story formats. Clean, quiet-premium styling that keeps the clothes accurate across every shot.",
   rows:[[["haraya-versatile","Ad 1, versatility: One overshirt. Three plans. (4:5)"],["haraya-versatile-story","Ad 1 as a Story ad (9:16)"],["haraya-capsule","Ad 2, offer: Build your capsule wardrobe (4:5)"],["haraya-capsule-story","Ad 2 as a Story ad (9:16)"]]] };
@@ -287,7 +296,7 @@ const bunga = { id:"bunga", meta:"AI campaign · Concept brand · Made with Gemi
 const interiors = { id:"interiors", meta:"AI interior redesign · Made with ChatGPT", title:"Luxury Airbnb room refresh",
   text:"Dated rooms redesigned as luxury short-term rental spaces with ChatGPT image generation, keeping the original windows and layout. Before photos are free stock images from Pexels (Justin Schlesinger, Max Riedel).",
   rows:[[["int-living","Living room: before and after"]],[["int-cozy","Reading room: before and after"]]] };
-const ratio = {"haraya-versatile":0.8,"haraya-versatile-story":0.563,"haraya-capsule":0.8,"haraya-capsule-story":0.563,"olea-hook":0.8,"olea-offer":0.8,"olea-story":0.563,"int-living":2.377,"int-cozy":2.338,"bunga-ig-latte":0.75,"bunga-brand":0.8,"bunga-ad-fix":1,"bunga-story":0.562,"bunga-ad-beach":1,"bunga-ad-offer":1,"bunga-ad-limited":1,"bunga-email":2.334,"bunga-web":1.778,"bunga-ig-beans":0.75,"bunga-ig-cafe":0.75,"bnw-cover":2.703,"bnw-frame":1,"bnw-tarp":2.866,"lupad-cover":2.703,"lupad-inv-out":1.414,"lupad-inv-in":1.418,"lupad-map":1.529,"sal-tarp":2.866,"sal-cover":2.699,"sal-inv-out":1.414,"sal-inv-in":1.414,"sal-program":1,"sal-funrun":1,"grad-header":1,"grad-feature":1,"halloween-id":0.563,"vero-1":0.781,"vero-2":0.781,"vero-3":0.781,"vero-4":0.781,"techforchange":0.72,"christmas":0.714,"ai-coat":0.8,"ai-bag":0.8,"ai-sneakers":0.8};
+const ratio = {"pill-themes":7.237,"pill-status":2.763,"pill-clock":3.75,"haraya-versatile":0.8,"haraya-versatile-story":0.563,"haraya-capsule":0.8,"haraya-capsule-story":0.563,"olea-hook":0.8,"olea-offer":0.8,"olea-story":0.563,"int-living":2.377,"int-cozy":2.338,"bunga-ig-latte":0.75,"bunga-brand":0.8,"bunga-ad-fix":1,"bunga-story":0.562,"bunga-ad-beach":1,"bunga-ad-offer":1,"bunga-ad-limited":1,"bunga-email":2.334,"bunga-web":1.778,"bunga-ig-beans":0.75,"bunga-ig-cafe":0.75,"bnw-cover":2.703,"bnw-frame":1,"bnw-tarp":2.866,"lupad-cover":2.703,"lupad-inv-out":1.414,"lupad-inv-in":1.418,"lupad-map":1.529,"sal-tarp":2.866,"sal-cover":2.699,"sal-inv-out":1.414,"sal-inv-in":1.414,"sal-program":1,"sal-funrun":1,"grad-header":1,"grad-feature":1,"halloween-id":0.563,"vero-1":0.781,"vero-2":0.781,"vero-3":0.781,"vero-4":0.781,"techforchange":0.72,"christmas":0.714,"ai-coat":0.8,"ai-bag":0.8,"ai-sneakers":0.8};
 const videos = [
   ["drrm","DRRM evacuation plan video","2:54 · Edited by me: floor plans, animation and footage"],
   ["digital-divide","Digital divide documentary","3:05 · Edited by me: interviews, captions and data titles"],
@@ -305,11 +314,12 @@ const row = shots => {
   }).join('') + '</div>';
 };
 const local = rows => rows.map(r => r.map(([f,cap]) => ({ src:`img/${f}.webp`, thumb:`img/t/${f}.webp`, cap, r:ratio[f] })));
-const block = p => `<article class="project" id="${p.id||''}"><div class="head"><div><p class="meta">${esc(p.meta)}</p><h2>${esc(p.title)}</h2></div><p>${esc(p.text)}</p></div>${local(p.rows).map(row).join('')}${p.captions ? `<div class="igcaps" style="--n:${p.captions.length}">${p.captions.map(([t,c,h]) => `<div><b>Caption: ${esc(t)}</b><p>${esc(c)}</p><small>${esc(h)}</small></div>`).join('')}</div>` : ''}<div class="extra" data-sec="${p.sec||p.id}"></div></article>`;
+const block = p => `<article class="project" id="${p.id||''}"><div class="head"><div><p class="meta">${esc(p.meta)}</p><h2>${esc(p.title)}</h2>${p.link ? `<a class="repo" href="${p.link}" target="_blank" rel="noopener">${esc(p.linkText)}</a>` : ''}</div><p>${esc(p.text)}</p></div>${local(p.rows).map(row).join('')}${p.captions ? `<div class="igcaps" style="--n:${p.captions.length}">${p.captions.map(([t,c,h]) => `<div><b>Caption: ${esc(t)}</b><p>${esc(c)}</p><small>${esc(h)}</small></div>`).join('')}</div>` : ''}<div class="extra" data-sec="${p.sec||p.id}"></div></article>`;
 ai.sec = 'ai';
 
 document.getElementById('projects').innerHTML = projects.map(block).join('');
 document.getElementById('ai-wrap').innerHTML = block(haraya) + block(olea) + block(bunga) + block(interiors) + block(ai);
+document.getElementById('code-wrap').innerHTML = block(pill);
 document.getElementById('vids').innerHTML = videos.map(([f,t,s]) =>
   `<figure><video controls preload="none" poster="img/${f}-poster.jpg" src="vid/${f}.mp4"></video><figcaption><b>${esc(t)}</b><span>${esc(s)}</span></figcaption></figure>`).join('');
 
